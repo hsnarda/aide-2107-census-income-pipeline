@@ -64,3 +64,9 @@ Sevde Kayıt 1: Aşama 0 ve Task 1 (Veri Okuma ve Profilleme)
 * **AI'ın Verdiği:** UCI sunucusundan veri setini indiren, `.names` dosyasından 41 sütun başlığını ayrıştıran, `data/raw/` altına kaydeden ve tekrar eden satırlar ile `?` / `Not in universe` değerlerini raporlayan Python kodu.
 * **Neyi Değiştirdin:** Klasör yollarını Google Colab çalışma dizinine (`data/raw/`) göre uyarladım.
 * **Nasıl Doğruladın:** Kodu Google Colab'da baştan sona çalıştırdım; train setinde 199.523 satır ve 41 sütun, test setinde 99.762 satır ve 41 sütun okunduğunu ve sütun isimlerinin veri tipleriyle uyuştuğunu çıktılardan teyit ettim.
+Kayıt 2: Task 3 (Modelleme ve Dengesiz Sınıf Değerlendirmesi)
+* **Prompt:** Veri sızıntısını önleyecek şekilde Pipeline ve ColumnTransformer kullanan, DummyClassifier (baseline) ile RandomForestClassifier modellerini F1, Recall ve PR-AUC metrikleriyle kıyaslayan kod istedim.
+* **AI'ın Verdiği:** StandardScaler ve OneHotEncoder içeren scikit-learn Pipeline yapısı, class_weight='balanced' parametreli Random Forest ve metrik karşılaştırma tablosu kodu.
+* **Neyi Değiştirdin:** Kişi B henüz `data/curated/` dosyasını oluşturmadığı için arşiv dosyalarını otomatik bulup açan, tekrar eden satırları temizleyen ve `instance weight` sütununu çıkaran ön adımı notebook başına entegre ettim.
+* **Nasıl Doğruladın:** Colab'da çalıştırarak train (%6,2) ve test yüksek gelir oranlarının korunduğunu, Dummy modelin F1=0.00 verirken Random Forest modelinin F1=0.4166 skoruna ulaştığını doğruladım.
+- Kayıt 3: Task 5a (Adalet Analizi ve k-Anonimlik Genelleştirmesi)
