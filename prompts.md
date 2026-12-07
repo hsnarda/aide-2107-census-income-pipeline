@@ -69,4 +69,8 @@ Kayıt 2: Task 3 (Modelleme ve Dengesiz Sınıf Değerlendirmesi)
 * **AI'ın Verdiği:** StandardScaler ve OneHotEncoder içeren scikit-learn Pipeline yapısı, class_weight='balanced' parametreli Random Forest ve metrik karşılaştırma tablosu kodu.
 * **Neyi Değiştirdin:** Kişi B henüz `data/curated/` dosyasını oluşturmadığı için arşiv dosyalarını otomatik bulup açan, tekrar eden satırları temizleyen ve `instance weight` sütununu çıkaran ön adımı notebook başına entegre ettim.
 * **Nasıl Doğruladın:** Colab'da çalıştırarak train (%6,2) ve test yüksek gelir oranlarının korunduğunu, Dummy modelin F1=0.00 verirken Random Forest modelinin F1=0.4166 skoruna ulaştığını doğruladım.
-- Kayıt 3: Task 5a (Adalet Analizi ve k-Anonimlik Genelleştirmesi)
+Kayıt 3: Task 5a (Adalet Analizi ve k-Anonimlik Genelleştirmesi)
+* **Prompt:** Cinsiyet ve ırk grupları bazında model adaletini (Recall/F1) ölçen ve yaş, cinsiyet, ırk, doğum ülkesi sütunlarıyla k-anonimlik kontrolü yapıp k=1 durumunda genelleştirme uygulayan kod istedim.
+* **AI'ın Verdiği:** Alt grup kırılımında metrik hesaplama döngüsü, quasi-identifier gruplama ile k=1 tespiti ve yaş aralıkları (binning) sonrası yeniden model eğitimi kodu.
+* **Neyi Değiştirdin:** Yaş aralıklarını [0-18, 19-30, 31-45, 46-60, 60+] olarak belirleyip hem tekil kişi sayısındaki düşüşü hem de model F1 skorundaki değişimi aynı çıktıda raporladım.
+* **Nasıl Doğruladın:** Orijinal veride 2.423 olan k=1 sayısının genelleştirme sonrası 228'e düştüğünü ve modelin F1 skorunun 0.4166 olarak sabit kaldığını çıktı tablosundan teyit ettim.
