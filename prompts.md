@@ -57,3 +57,10 @@ Response: Run this in a new cell:
 
 these are the columns can you make this in col = ["age", ...] format for me?"
 ...
+
+
+Sevde Kayıt 1: Aşama 0 ve Task 1 (Veri Okuma ve Profilleme)
+* **Prompt:** Proje planı PDF'ini ve UCI Census Income (KDD) veri seti linkini paylaşarak Kişi A sorumlulukları için en kısa sürede uygulanabilir kodları ve veri profilleme adımlarını istedim.
+* **AI'ın Verdiği:** UCI sunucusundan veri setini indiren, `.names` dosyasından 41 sütun başlığını ayrıştıran, `data/raw/` altına kaydeden ve tekrar eden satırlar ile `?` / `Not in universe` değerlerini raporlayan Python kodu.
+* **Neyi Değiştirdin:** Klasör yollarını Google Colab çalışma dizinine (`data/raw/`) göre uyarladım.
+* **Nasıl Doğruladın:** Kodu Google Colab'da baştan sona çalıştırdım; train setinde 199.523 satır ve 41 sütun, test setinde 99.762 satır ve 41 sütun okunduğunu ve sütun isimlerinin veri tipleriyle uyuştuğunu çıktılardan teyit ettim.
