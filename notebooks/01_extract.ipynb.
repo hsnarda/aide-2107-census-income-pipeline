@@ -1,0 +1,402 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyPQ0wIscfXW6dth7+3GDOvS",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/hsnarda/aide-2107-census-income-pipeline/blob/main/notebooks/01_extract.ipynb.\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "vZd1ZJz0Nm-p",
+        "outputId": "9c3c1149-3beb-4e00-c3c9-fc979c4dcfb6"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "data/raw/census.tar.gz 9.8 MB\n"
+          ]
+        }
+      ],
+      "source": [
+        "import os, zipfile, urllib.request\n",
+        "os.makedirs(\"data/raw\", exist_ok=True)\n",
+        "url = \"https://archive.ics.uci.edu/static/public/117/census+income+kdd.zip\"\n",
+        "urllib.request.urlretrieve(url, \"census.zip\")\n",
+        "with zipfile.ZipFile(\"census.zip\") as z:\n",
+        "    z.extractall(\"data/raw\")\n",
+        "for root, _, files in os.walk(\"data/raw\"):\n",
+        "    for f in files:\n",
+        "        p = os.path.join(root, f)\n",
+        "        print(p, round(os.path.getsize(p) / 1e6, 1), \"MB\")"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import tarfile\n",
+        "with tarfile.open(\"data/raw/census.tar.gz\") as t:\n",
+        "    t.extractall(\"data/raw\")\n",
+        "for root, _, files in os.walk(\"data/raw\"):\n",
+        "    for f in files:\n",
+        "        p = os.path.join(root, f)\n",
+        "        print(p, round(os.path.getsize(p) / 1e6, 1), \"MB\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Au3d9y0NN_JT",
+        "outputId": "814c0c30-1f36-437d-d087-f4cba05dc92d"
+      },
+      "execution_count": 2,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "/tmp/ipykernel_1887/1682355132.py:3: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n",
+            "  t.extractall(\"data/raw\")\n"
+          ]
+        },
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "data/raw/census-income.names 0.0 MB\n",
+            "data/raw/census-income.data 103.9 MB\n",
+            "data/raw/census.tar.gz 9.8 MB\n",
+            "data/raw/census-income.test 51.9 MB\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(open(\"data/raw/census-income.names\").read())\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "6nSWlH_eOF5A",
+        "outputId": "02a17a13-8752-40e9-fb5e-053bd5e1a7da"
+      },
+      "execution_count": 3,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "| This data was extracted from the census bureau database found at\n",
+            "| http://www.census.gov/ftp/pub/DES/www/welcome.html\n",
+            "| Donor: Terran Lane and Ronny Kohavi\n",
+            "|        Data Mining and Visualization\n",
+            "|        Silicon Graphics.\n",
+            "|        e-mail: terran@ecn.purdue.edu, ronnyk@sgi.com for questions.\n",
+            "|\n",
+            "| The data was split into train/test in approximately 2/3, 1/3\n",
+            "| proportions using MineSet's MIndUtil mineset-to-mlc.\n",
+            "|\n",
+            "| Prediction task is to determine the income level for the person\n",
+            "| represented by the record.  Incomes have been binned at the $50K\n",
+            "| level to present a binary classification problem, much like the\n",
+            "| original UCI/ADULT database.  The goal field of this data, however,\n",
+            "| was drawn from the \"total person income\" field rather than the\n",
+            "| \"adjusted gross income\" and may, therefore, behave differently than the\n",
+            "| orginal ADULT goal field.\n",
+            "|\n",
+            "| More information detailing the meaning of the attributes can be\n",
+            "| found in http://www.bls.census.gov/cps/cpsmain.htm\n",
+            "| To make use of the data descriptions at this site, the following mappings\n",
+            "| to the Census Bureau's internal database column names will be needed:\n",
+            "|\n",
+            "| age\t\t\t\t\t\tAAGE\n",
+            "| class of worker\t\t\t\tACLSWKR\n",
+            "| industry code\t\t\t\t\tADTIND\n",
+            "| occupation code\t\t\t\tADTOCC\n",
+            "| adjusted gross income\t\t\t\tAGI\n",
+            "| education\t\t\t\t\tAHGA\n",
+            "| wage per hour\t\t\t\t\tAHRSPAY\n",
+            "| enrolled in edu inst last wk\t\t\tAHSCOL\n",
+            "| marital status\t\t\t\tAMARITL\n",
+            "| major industry code\t\t\t\tAMJIND\n",
+            "| major occupation code\t\t\t\tAMJOCC\n",
+            "| mace\t\t\t\t\t\tARACE\n",
+            "| hispanic Origin\t\t\t\tAREORGN\n",
+            "| sex\t\t\t\t\t\tASEX\n",
+            "| member of a labor union\t\t\tAUNMEM\n",
+            "| reason for unemployment\t\t\tAUNTYPE\n",
+            "| full or part time employment stat\t\tAWKSTAT\n",
+            "| capital gains\t\t\t\t\tCAPGAIN\n",
+            "| capital losses\t\t\t\tCAPLOSS\n",
+            "| divdends from stocks\t\t\t\tDIVVAL\n",
+            "| federal income tax liability\t\t\tFEDTAX\n",
+            "| tax filer status\t\t\t\tFILESTAT\n",
+            "| region of previous residence\t\t\tGRINREG\n",
+            "| state of previous residence\t\t\tGRINST\n",
+            "| detailed household and family stat\t\tHHDFMX\n",
+            "| detailed household summary in household\tHHDREL\n",
+            "| instance weight\t\t\t\tMARSUPWT\n",
+            "| migration code-change in msa\t\t\tMIGMTR1\n",
+            "| migration code-change in reg\t\t\tMIGMTR3\n",
+            "| migration code-move within reg\t\tMIGMTR4\n",
+            "| live in this house 1 year ago\t\t\tMIGSAME\n",
+            "| migration prev res in sunbelt\t\t\tMIGSUN\n",
+            "| num persons worked for employer\t\tNOEMP\n",
+            "| family members under 18\t\t\tPARENT\n",
+            "| total person earnings\t\t\t\tPEARNVAL\n",
+            "| country of birth father\t\t\tPEFNTVTY\n",
+            "| country of birth mother\t\t\tPEMNTVTY\n",
+            "| country of birth self\t\t\t\tPENATVTY\n",
+            "| citizenship\t\t\t\t\tPRCITSHP\n",
+            "| total person income\t\t\t\tPTOTVAL\n",
+            "| own business or self employed\t\t\tSEOTR\n",
+            "| taxable income amount\t\t\t\tTAXINC\n",
+            "| fill inc questionnaire for veteran's admin\tVETQVA\n",
+            "| veterans benefits\t\t\t\tVETYN\n",
+            "| weeks worked in year\t\t\t\tWKSWORK\n",
+            "| \n",
+            "| Basic statistics for this data set:\n",
+            "|\n",
+            "| Number of instances data = 199523\n",
+            "|    Duplicate or conflicting instances : 46716\n",
+            "| Number of instances in test = 99762\n",
+            "|    Duplicate or conflicting instances : 20936\n",
+            "| Class probabilities for income-projected.test file\n",
+            "| Probability for the label '- 50000' : 93.80%\n",
+            "| Probability for the label '50000+' : 6.20%\n",
+            "| Majority accuracy: 93.80% on value - 50000\n",
+            "| Number of attributes = 40 (continuous : 7 nominal : 33)\n",
+            "| Information about .data file : \n",
+            "|   91 distinct values for attribute #0 (age) continuous\n",
+            "|    9 distinct values for attribute #1 (class of worker) nominal\n",
+            "|   52 distinct values for attribute #2 (detailed industry recode) nominal\n",
+            "|   47 distinct values for attribute #3 (detailed occupation recode) nominal\n",
+            "|   17 distinct values for attribute #4 (education) nominal\n",
+            "| 1240 distinct values for attribute #5 (wage per hour) continuous\n",
+            "|    3 distinct values for attribute #6 (enroll in edu inst last wk) nominal\n",
+            "|    7 distinct values for attribute #7 (marital stat) nominal\n",
+            "|   24 distinct values for attribute #8 (major industry code) nominal\n",
+            "|   15 distinct values for attribute #9 (major occupation code) nominal\n",
+            "|    5 distinct values for attribute #10 (race) nominal\n",
+            "|   10 distinct values for attribute #11 (hispanic origin) nominal\n",
+            "|    2 distinct values for attribute #12 (sex) nominal\n",
+            "|    3 distinct values for attribute #13 (member of a labor union) nominal\n",
+            "|    6 distinct values for attribute #14 (reason for unemployment) nominal\n",
+            "|    8 distinct values for attribute #15 (full or part time employment stat) nominal\n",
+            "|  132 distinct values for attribute #16 (capital gains) continuous\n",
+            "|  113 distinct values for attribute #17 (capital losses) continuous\n",
+            "| 1478 distinct values for attribute #18 (dividends from stocks) continuous\n",
+            "|    6 distinct values for attribute #19 (tax filer stat) nominal\n",
+            "|    6 distinct values for attribute #20 (region of previous residence) nominal\n",
+            "|   51 distinct values for attribute #21 (state of previous residence) nominal\n",
+            "|   38 distinct values for attribute #22 (detailed household and family stat) nominal\n",
+            "|    8 distinct values for attribute #23 (detailed household summary in household) nominal\n",
+            "|   10 distinct values for attribute #24 (migration code-change in msa) nominal\n",
+            "|    9 distinct values for attribute #25 (migration code-change in reg) nominal\n",
+            "|   10 distinct values for attribute #26 (migration code-move within reg) nominal\n",
+            "|    3 distinct values for attribute #27 (live in this house 1 year ago) nominal\n",
+            "|    4 distinct values for attribute #28 (migration prev res in sunbelt) nominal\n",
+            "|    7 distinct values for attribute #29 (num persons worked for employer) continuous\n",
+            "|    5 distinct values for attribute #30 (family members under 18) nominal\n",
+            "|   43 distinct values for attribute #31 (country of birth father) nominal\n",
+            "|   43 distinct values for attribute #32 (country of birth mother) nominal\n",
+            "|   43 distinct values for attribute #33 (country of birth self) nominal\n",
+            "|    5 distinct values for attribute #34 (citizenship) nominal\n",
+            "|    3 distinct values for attribute #35 (own business or self employed) nominal\n",
+            "|    3 distinct values for attribute #36 (fill inc questionnaire for veteran's admin) nominal\n",
+            "|    3 distinct values for attribute #37 (veterans benefits) nominal\n",
+            "|   53 distinct values for attribute #38 (weeks worked in year) continuous\n",
+            "|    2 distinct values for attribute #39 (year) nominal\n",
+            "| \n",
+            "|\n",
+            "| Error rates:\n",
+            "|    C4.5       \t: 4.8%\n",
+            "|    C5.0\t\t: 4.7%\n",
+            "|    C5.0 rules\t\t: 4.7%\n",
+            "|    C5.0 boosting\t: 4.6%\n",
+            "|    Naive-Bayes\t: 23.2%\n",
+            "|\n",
+            "| \n",
+            "| All commas and periods were changed to spaces\n",
+            "| Colons were replaced with dashes.\n",
+            "|\n",
+            "| The instance weight indicates the number of people in the population\n",
+            "| that each record represents due to stratified sampling.\n",
+            "| To do real analysis and derive conclusions, this field must be used.\n",
+            "| This attribute should *not* be used in the classifiers, so it is\n",
+            "| set to \"ignore\" in this file.\n",
+            "|\n",
+            "- 50000, 50000+.\n",
+            "\n",
+            "age: continuous.\n",
+            "class of worker: Not in universe, Federal government, Local government, Never worked, Private, Self-employed-incorporated, Self-employed-not incorporated, State government, Without pay.\n",
+            "detailed industry recode: 0, 40, 44, 2, 43, 47, 48, 1, 11, 19, 24, 25, 32, 33, 34, 35, 36, 37, 38, 39, 4, 42, 45, 5, 15, 16, 22, 29, 31, 50, 14, 17, 18, 28, 3, 30, 41, 46, 51, 12, 13, 21, 23, 26, 6, 7, 9, 49, 27, 8, 10, 20.\n",
+            "detailed occupation recode: 0, 12, 31, 44, 19, 32, 10, 23, 26, 28, 29, 42, 40, 34, 14, 36, 38, 2, 20, 25, 37, 41, 27, 24, 30, 43, 33, 16, 45, 17, 35, 22, 18, 39, 3, 15, 13, 46, 8, 21, 9, 4, 6, 5, 1, 11, 7.\n",
+            "education: Children, 7th and 8th grade, 9th grade, 10th grade, High school graduate, 11th grade, 12th grade no diploma, 5th or 6th grade, Less than 1st grade, Bachelors degree(BA AB BS), 1st 2nd 3rd or 4th grade, Some college but no degree, Masters degree(MA MS MEng MEd MSW MBA), Associates degree-occup /vocational, Associates degree-academic program, Doctorate degree(PhD EdD), Prof school degree (MD DDS DVM LLB JD).\n",
+            "wage per hour: continuous.\n",
+            "enroll in edu inst last wk: Not in universe, High school, College or university.\n",
+            "marital stat: Never married, Married-civilian spouse present, Married-spouse absent, Separated, Divorced, Widowed, Married-A F spouse present.\n",
+            "major industry code: Not in universe or children, Entertainment, Social services, Agriculture, Education, Public administration, Manufacturing-durable goods, Manufacturing-nondurable goods, Wholesale trade, Retail trade, Finance insurance and real estate, Private household services, Business and repair services, Personal services except private HH, Construction, Medical except hospital, Other professional services, Transportation, Utilities and sanitary services, Mining, Communications, Hospital services, Forestry and fisheries, Armed Forces.\n",
+            "major occupation code: Not in universe, Professional specialty, Other service, Farming forestry and fishing, Sales, Adm support including clerical, Protective services, Handlers equip cleaners etc , Precision production craft & repair, Technicians and related support, Machine operators assmblrs & inspctrs, Transportation and material moving, Executive admin and managerial, Private household services, Armed Forces.\n",
+            "race: White, Black, Other, Amer Indian Aleut or Eskimo, Asian or Pacific Islander.\n",
+            "hispanic origin: Mexican (Mexicano), Mexican-American, Puerto Rican, Central or South American, All other, Other Spanish, Chicano, Cuban, Do not know, NA.\n",
+            "sex: Female, Male.\n",
+            "member of a labor union: Not in universe, No, Yes.\n",
+            "reason for unemployment: Not in universe, Re-entrant, Job loser - on layoff, New entrant, Job leaver, Other job loser.\n",
+            "full or part time employment stat: Children or Armed Forces, Full-time schedules, Unemployed part- time, Not in labor force, Unemployed full-time, PT for non-econ reasons usually FT, PT for econ reasons usually PT, PT for econ reasons usually FT.\n",
+            "capital gains: continuous.\n",
+            "capital losses: continuous.\n",
+            "dividends from stocks: continuous.\n",
+            "tax filer stat: Nonfiler, Joint one under 65 & one 65+, Joint both under 65, Single, Head of household, Joint both 65+.\n",
+            "region of previous residence: Not in universe, South, Northeast, West, Midwest, Abroad.\n",
+            "state of previous residence: Not in universe, Utah, Michigan, North Carolina, North Dakota, Virginia, Vermont, Wyoming, West Virginia, Pennsylvania, Abroad, Oregon, California, Iowa, Florida, Arkansas, Texas, South Carolina, Arizona, Indiana, Tennessee, Maine, Alaska, Ohio, Montana, Nebraska, Mississippi, District of Columbia, Minnesota, Illinois, Kentucky, Delaware, Colorado, Maryland, Wisconsin, New Hampshire, Nevada, New York, Georgia, Oklahoma, New Mexico, South Dakota, Missouri, Kansas, Connecticut, Louisiana, Alabama, Massachusetts, Idaho, New Jersey.\n",
+            "detailed household and family stat: Child <18 never marr not in subfamily, Other Rel <18 never marr child of subfamily RP, Other Rel <18 never marr not in subfamily, Grandchild <18 never marr child of subfamily RP, Grandchild <18 never marr not in subfamily, Secondary individual, In group quarters, Child under 18 of RP of unrel subfamily, RP of unrelated subfamily, Spouse of householder, Householder, Other Rel <18 never married RP of subfamily, Grandchild <18 never marr RP of subfamily, Child <18 never marr RP of subfamily, Child <18 ever marr not in subfamily, Other Rel <18 ever marr RP of subfamily, Child <18 ever marr RP of subfamily, Nonfamily householder, Child <18 spouse of subfamily RP, Other Rel <18 spouse of subfamily RP, Other Rel <18 ever marr not in subfamily, Grandchild <18 ever marr not in subfamily, Child 18+ never marr Not in a subfamily, Grandchild 18+ never marr not in subfamily, Child 18+ ever marr RP of subfamily, Other Rel 18+ never marr not in subfamily, Child 18+ never marr RP of subfamily, Other Rel 18+ ever marr RP of subfamily, Other Rel 18+ never marr RP of subfamily, Other Rel 18+ spouse of subfamily RP, Other Rel 18+ ever marr not in subfamily, Child 18+ ever marr Not in a subfamily, Grandchild 18+ ever marr not in subfamily, Child 18+ spouse of subfamily RP, Spouse of RP of unrelated subfamily, Grandchild 18+ ever marr RP of subfamily, Grandchild 18+ never marr RP of subfamily, Grandchild 18+ spouse of subfamily RP.\n",
+            "detailed household summary in household: Child under 18 never married, Other relative of householder, Nonrelative of householder, Spouse of householder, Householder, Child under 18 ever married, Group Quarters- Secondary individual, Child 18 or older.\n",
+            "| instance weight: ignore.\n",
+            "instance weight: continuous.\n",
+            "migration code-change in msa: Not in universe, Nonmover, MSA to MSA, NonMSA to nonMSA, MSA to nonMSA, NonMSA to MSA, Abroad to MSA, Not identifiable, Abroad to nonMSA.\n",
+            "migration code-change in reg: Not in universe, Nonmover, Same county, Different county same state, Different state same division, Abroad, Different region, Different division same region.\n",
+            "migration code-move within reg: Not in universe, Nonmover, Same county, Different county same state, Different state in West, Abroad, Different state in Midwest, Different state in South, Different state in Northeast.\n",
+            "live in this house 1 year ago: Not in universe under 1 year old, Yes, No.\n",
+            "migration prev res in sunbelt: Not in universe, Yes, No.\n",
+            "num persons worked for employer: continuous.\n",
+            "family members under 18: Both parents present, Neither parent present, Mother only present, Father only present, Not in universe.\n",
+            "country of birth father: Mexico, United-States, Puerto-Rico, Dominican-Republic, Jamaica, Cuba, Portugal, Nicaragua, Peru, Ecuador, Guatemala, Philippines, Canada, Columbia, El-Salvador, Japan, England, Trinadad&Tobago, Honduras, Germany, Taiwan, Outlying-U S (Guam USVI etc), India, Vietnam, China, Hong Kong, Cambodia, France, Laos, Haiti, South Korea, Iran, Greece, Italy, Poland, Thailand, Yugoslavia, Holand-Netherlands, Ireland, Scotland, Hungary, Panama.\n",
+            "country of birth mother: India, Mexico, United-States, Puerto-Rico, Dominican-Republic, England, Honduras, Peru, Guatemala, Columbia, El-Salvador, Philippines, France, Ecuador, Nicaragua, Cuba, Outlying-U S (Guam USVI etc), Jamaica, South Korea, China, Germany, Yugoslavia, Canada, Vietnam, Japan, Cambodia, Ireland, Laos, Haiti, Portugal, Taiwan, Holand-Netherlands, Greece, Italy, Poland, Thailand, Trinadad&Tobago, Hungary, Panama, Hong Kong, Scotland, Iran.\n",
+            "country of birth self: United-States, Mexico, Puerto-Rico, Peru, Canada, South Korea, India, Japan, Haiti, El-Salvador, Dominican-Republic, Portugal, Columbia, England, Thailand, Cuba, Laos, Panama, China, Germany, Vietnam, Italy, Honduras, Outlying-U S (Guam USVI etc), Hungary, Philippines, Poland, Ecuador, Iran, Guatemala, Holand-Netherlands, Taiwan, Nicaragua, France, Jamaica, Scotland, Yugoslavia, Hong Kong, Trinadad&Tobago, Greece, Cambodia, Ireland.\n",
+            "citizenship: Native- Born in the United States, Foreign born- Not a citizen of U S , Native- Born in Puerto Rico or U S Outlying, Native- Born abroad of American Parent(s), Foreign born- U S citizen by naturalization.\n",
+            "own business or self employed: 0, 2, 1.\n",
+            "fill inc questionnaire for veteran's admin: Not in universe, Yes, No.\n",
+            "veterans benefits: 0, 2, 1.\n",
+            "weeks worked in year: continuous.\n",
+            "year: 94, 95.\n",
+            "\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import pandas as pd\n",
+        "\n",
+        "cols = [\n",
+        " \"age\",\"class_of_worker\",\"detailed_industry_recode\",\"detailed_occupation_recode\",\n",
+        " \"education\",\"wage_per_hour\",\"enroll_in_edu_inst_last_wk\",\"marital_stat\",\n",
+        " \"major_industry_code\",\"major_occupation_code\",\"race\",\"hispanic_origin\",\"sex\",\n",
+        " \"member_of_labor_union\",\"reason_for_unemployment\",\"full_or_part_time_employment_stat\",\n",
+        " \"capital_gains\",\"capital_losses\",\"dividends_from_stocks\",\"tax_filer_stat\",\n",
+        " \"region_of_previous_residence\",\"state_of_previous_residence\",\n",
+        " \"detailed_household_and_family_stat\",\"detailed_household_summary_in_household\",\n",
+        " \"instance_weight\",\"migration_code_change_in_msa\",\"migration_code_change_in_reg\",\n",
+        " \"migration_code_move_within_reg\",\"live_in_this_house_1_year_ago\",\n",
+        " \"migration_prev_res_in_sunbelt\",\"num_persons_worked_for_employer\",\n",
+        " \"family_members_under_18\",\"country_of_birth_father\",\"country_of_birth_mother\",\n",
+        " \"country_of_birth_self\",\"citizenship\",\"own_business_or_self_employed\",\n",
+        " \"fill_inc_questionnaire_for_veterans_admin\",\"veterans_benefits\",\n",
+        " \"weeks_worked_in_year\",\"year\",\"income\"\n",
+        "]\n",
+        "print(\"Sütun sayısı:\", len(cols))\n",
+        "\n",
+        "train = pd.read_csv(\"data/raw/census-income.data\", header=None, names=cols, skipinitialspace=True)\n",
+        "test = pd.read_csv(\"data/raw/census-income.test\", header=None, names=cols, skipinitialspace=True)\n",
+        "print(train.shape, test.shape)\n",
+        "print(train[\"income\"].value_counts())\n",
+        "print(train.head(3))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "XxLJpWmIOOi-",
+        "outputId": "38e90fbd-c726-441e-fec4-748621d1d1d3"
+      },
+      "execution_count": 4,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Sütun sayısı: 42\n",
+            "(199523, 42) (99762, 42)\n",
+            "income\n",
+            "- 50000.    187141\n",
+            "50000+.      12382\n",
+            "Name: count, dtype: int64\n",
+            "   age                 class_of_worker  detailed_industry_recode  \\\n",
+            "0   73                 Not in universe                         0   \n",
+            "1   58  Self-employed-not incorporated                         4   \n",
+            "2   18                 Not in universe                         0   \n",
+            "\n",
+            "   detailed_occupation_recode                   education  wage_per_hour  \\\n",
+            "0                           0        High school graduate              0   \n",
+            "1                          34  Some college but no degree              0   \n",
+            "2                           0                  10th grade              0   \n",
+            "\n",
+            "  enroll_in_edu_inst_last_wk   marital_stat          major_industry_code  \\\n",
+            "0            Not in universe        Widowed  Not in universe or children   \n",
+            "1            Not in universe       Divorced                 Construction   \n",
+            "2                High school  Never married  Not in universe or children   \n",
+            "\n",
+            "                 major_occupation_code  ... country_of_birth_father  \\\n",
+            "0                      Not in universe  ...           United-States   \n",
+            "1  Precision production craft & repair  ...           United-States   \n",
+            "2                      Not in universe  ...                 Vietnam   \n",
+            "\n",
+            "  country_of_birth_mother country_of_birth_self  \\\n",
+            "0           United-States         United-States   \n",
+            "1           United-States         United-States   \n",
+            "2                 Vietnam               Vietnam   \n",
+            "\n",
+            "                           citizenship own_business_or_self_employed  \\\n",
+            "0    Native- Born in the United States                             0   \n",
+            "1    Native- Born in the United States                             0   \n",
+            "2  Foreign born- Not a citizen of U S                              0   \n",
+            "\n",
+            "  fill_inc_questionnaire_for_veterans_admin  veterans_benefits  \\\n",
+            "0                           Not in universe                  2   \n",
+            "1                           Not in universe                  2   \n",
+            "2                           Not in universe                  2   \n",
+            "\n",
+            "   weeks_worked_in_year  year    income  \n",
+            "0                     0    95  - 50000.  \n",
+            "1                    52    94  - 50000.  \n",
+            "2                     0    95  - 50000.  \n",
+            "\n",
+            "[3 rows x 42 columns]\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
